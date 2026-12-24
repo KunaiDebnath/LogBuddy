@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\ProjectController;
 use App\Http\Controllers\Api\V1\ApiKeyController;
+use App\Http\Controllers\Api\V1\ActivityController;
 
 
 Route::get('/user', function (Request $request) {
@@ -30,5 +31,15 @@ Route::prefix('v1')->group(function () {
         Route::get('/projects/{projectId}/keys', [ApiKeyController::class, 'index']);
         Route::post('/projects/{projectId}/keys', [ApiKeyController::class, 'store']);
         Route::delete('/keys/{id}', [ApiKeyController::class, 'destroy']);
+    });
+    Route::middleware('api.key:write')->group(function () {
+        Route::post('/activities', [ActivityController::class, 'store']);
+    });
+
+    Route::middleware('api.key:read')->group(function () {
+        Route::get('/activities', [ActivityController::class, 'index']);
+        Route::get('/activities/{id}', [ActivityController::class, 'show']);
+        Route::get('/users/{externalUserId}/activities', [ActivityController::class, 'userActivities']);
+        Route::get('/analytics', [ActivityController::class, 'analytics']);
     });
 });
