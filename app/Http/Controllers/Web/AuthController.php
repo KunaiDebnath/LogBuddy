@@ -57,7 +57,7 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('dashboard');
+        return redirect()->route('quick-start.index')->with('start_tour', true);
     }
 
     public function showForgotPassword(): View

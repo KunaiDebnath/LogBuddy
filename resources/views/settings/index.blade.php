@@ -93,7 +93,7 @@
   <section class="bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-6 shadow-sm flex flex-wrap items-center justify-between gap-4">
     <div>
       <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Theme Preference</h2>
-      <p class="font-body text-body-sm text-light-on-surface-variant">Choose how ActivityFlow appears across your browser.</p>
+      <p class="font-body text-body-sm text-light-on-surface-variant">Choose how LogBuddy appears across your browser.</p>
     </div>
     <select id="theme-select" aria-label="Theme preference" class="px-3.5 py-2 rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-md">
       <option value="light">Light (Default)</option>

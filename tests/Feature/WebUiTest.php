@@ -15,8 +15,9 @@ class WebUiTest extends TestCase
 
     public function test_guest_is_redirected_to_login(): void
     {
-        $this->get('/')->assertRedirect('/login');
+        $this->get('/')->assertOk()->assertSee('LogBuddy')->assertSee('See every user action, clearly and effortlessly');
         $this->get('/dashboard')->assertRedirect('/login');
+        $this->get('/quick-start')->assertRedirect('/login');
         $this->get('/projects')->assertRedirect('/login');
         $this->get('/api-keys')->assertRedirect('/login');
         $this->get('/activity-logs')->assertRedirect('/login');
@@ -36,7 +37,7 @@ class WebUiTest extends TestCase
             'email' => 'alex@acme.dev',
             'password' => 'password123',
             'password_confirmation' => 'password123',
-        ])->assertRedirect('/dashboard');
+        ])->assertRedirect('/quick-start')->assertSessionHas('start_tour', true);
 
         $this->assertAuthenticated();
         $this->post('/logout')->assertRedirect('/login');
@@ -78,6 +79,7 @@ class WebUiTest extends TestCase
 
         $this->actingAs($user);
 
+        $this->get('/quick-start')->assertOk()->assertSee('Quick Start Guide');
         $this->get('/dashboard')->assertOk()->assertSee('Dashboard Overview')->assertSee('invoice.paid');
         $this->get('/dashboard?range=30d')->assertOk();
         $this->get('/projects')->assertOk()->assertSee('Checkout Service API');
@@ -85,7 +87,7 @@ class WebUiTest extends TestCase
         $this->get('/api-keys')->assertOk()->assertSee('Production Write');
         $this->get('/activity-logs?event=invoice.paid')->assertOk()->assertSee('usr_9f8a21')->assertSee('Subscription settled');
         $this->get('/analytics?range=30d')->assertOk()->assertSee('Daily Activity Trends')->assertSee('usr_9f8a21');
-        $this->get('/api-docs')->assertOk()->assertSee('REST API Reference');
+        $this->get('/api-docs')->assertOk()->assertSee('How LogBuddy Works');
         $this->get('/settings')->assertOk()->assertSee('Account Settings')->assertSee('alex@acme.dev');
     }
 

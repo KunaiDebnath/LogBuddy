@@ -57,15 +57,11 @@
 
   <div class="pt-4 border-t border-light-outline-variant text-center">
     <p class="font-body text-body-sm text-light-on-surface-variant">
-      New to ActivityFlow?
+      New to LogBuddy?
       <a href="{{ route('register') }}" class="font-label text-label-lg text-light-primary hover:underline ml-1">Create an account</a>
     </p>
   </div>
 </section>
-@endsection
-
-@section('footer')
-  <p class="font-label text-label-md text-light-on-surface-variant">Protected by Laravel Sanctum &amp; TLS 1.3 encryption</p>
 @endsection
 
 @push('scripts')

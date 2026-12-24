@@ -1,7 +1,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="csrf-token" content="{{ csrf_token() }}">
-<title>@yield('title', 'ActivityFlow') — ActivityFlow</title>
+<title>@yield('title', 'LogBuddy') — LogBuddy</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234F46E5'/%3E%3Cg transform='translate(4,4)' fill='none'%3E%3Crect x='3' y='4' width='6' height='3.5' rx='1.75' fill='white' fill-opacity='0.65'/%3E%3Crect x='11' y='4' width='10' height='3.5' rx='1.75' fill='white'/%3E%3Cpath d='M3 12H7.5L10 8.5L13.5 15.5L16 12H21' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='3' y='16.5' width='11' height='3.5' rx='1.75' fill='white'/%3E%3Ccircle cx='19' cy='18.25' r='2' fill='white' fill-opacity='0.85'/%3E%3C/g%3E%3C/svg%3E">
 <script>
   (function () {
     const saved = localStorage.getItem('activityflow-theme') || 'light';
@@ -17,6 +18,10 @@ globalThis.tailwind.config = {
   theme: {
     extend: {
       colors: {
+        'sidebar-navy': '#172554',
+        'on-sidebar-navy': '#FFFFFF',
+        'sidebar-navy-muted': '#CBD5E1',
+        'sidebar-navy-hover': '#1E3A8A',
         'success': '#15803D',
         'on-success': '#FFFFFF',
         'success-container': '#DCFCE7',
