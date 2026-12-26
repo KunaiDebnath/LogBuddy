@@ -12,8 +12,8 @@ class ActivityController extends Controller
         $validated = $request->validate([
             'external_user_id' => 'required|string|max:255',
             'event' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'metadata' => 'nullable|array',
+            'description' => 'nullable|string|max:1000',
+            'metadata' => 'nullable|array|max:50',
         ]);
 
         $project = $request->attributes->get('project');
@@ -33,14 +33,39 @@ class ActivityController extends Controller
     }
     public function index(Request $request)
     {
+        $validated = $request->validate([
+            'event' => 'nullable|string|max:255',
+            'external_user_id' => 'nullable|string|max:255',
+            'from' => 'nullable|date',
+            'to' => 'nullable|date|after_or_equal:from',
+            'per_page' => 'nullable|integer|min:1|max:100',
+        ]);
+
         $project = $request->attributes->get('project');
 
         $activities = $project->activities()
-            ->when($request->event, function ($query, $event) {
-                $query->where('event', $event);
-            })
+            ->when(
+                $request->event,
+                fn($query, $event) =>
+                $query->where('event', $event)
+            )
+            ->when(
+                $request->external_user_id,
+                fn($query, $id) =>
+                $query->where('external_user_id', $id)
+            )
+            ->when(
+                $request->from,
+                fn($query, $from) =>
+                $query->whereDate('created_at', '>=', $from)
+            )
+            ->when(
+                $request->to,
+                fn($query, $to) =>
+                $query->whereDate('created_at', '<=', $to)
+            )
             ->latest('created_at')
-            ->paginate(20);
+            ->paginate($request->per_page ?? 20);
 
         return response()->json([
             'activities' => $activities

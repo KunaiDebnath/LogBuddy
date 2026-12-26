@@ -16,8 +16,10 @@ Route::get('/user', function (Request $request) {
 
 Route::prefix('v1')->group(function () {
 
-    Route::post('/register', [AuthController::class, 'register']);
-    Route::post('/login', [AuthController::class, 'login']);
+    Route::middleware('throttle:5,1')->group(function () {
+        Route::post('/register', [AuthController::class, 'register']);
+        Route::post('/login', [AuthController::class, 'login']);
+    });
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('/logout', [AuthController::class, 'logout']);
@@ -32,11 +34,11 @@ Route::prefix('v1')->group(function () {
         Route::post('/projects/{projectId}/keys', [ApiKeyController::class, 'store']);
         Route::delete('/keys/{id}', [ApiKeyController::class, 'destroy']);
     });
-    Route::middleware('api.key:write')->group(function () {
+    Route::middleware(['throttle:60,1', 'api.key:write'])->group(function () {
         Route::post('/activities', [ActivityController::class, 'store']);
     });
 
-    Route::middleware('api.key:read')->group(function () {
+    Route::middleware(['throttle:120,1', 'api.key:read'])->group(function () {
         Route::get('/activities', [ActivityController::class, 'index']);
         Route::get('/activities/{id}', [ActivityController::class, 'show']);
         Route::get('/users/{externalUserId}/activities', [ActivityController::class, 'userActivities']);

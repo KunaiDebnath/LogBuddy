@@ -11,6 +11,12 @@ class ActivityLogController extends Controller
 {
     public function index(Request $request): View
     {
+        $request->validate([
+            'from' => ['nullable', 'date'],
+            'to' => ['nullable', 'date', 'after_or_equal:from'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
+        ]);
+
         $projects = $request->user()->projects()->orderBy('name')->get();
         $projectIds = $projects->pluck('id');
 
@@ -39,11 +45,20 @@ class ActivityLogController extends Controller
             $query->where('event', $request->string('event')->toString());
         }
 
-        if ($request->filled('date')) {
-            $query->whereDate('created_at', $request->string('date')->toString());
+        if ($request->filled('from')) {
+            $query->whereDate('created_at', '>=', $request->string('from')->toString());
         }
 
-        $activities = $query->paginate(20)->withQueryString();
+        if ($request->filled('to')) {
+            $query->whereDate('created_at', '<=', $request->string('to')->toString());
+        }
+
+        $perPage = $request->integer('per_page', 20);
+        if ($perPage < 1 || $perPage > 100) {
+            $perPage = 20;
+        }
+
+        $activities = $query->paginate($perPage)->withQueryString();
 
         $eventTypes = Activity::whereIn('project_id', $projectIds)
             ->select('event')
@@ -51,6 +66,6 @@ class ActivityLogController extends Controller
             ->orderBy('event')
             ->pluck('event');
 
-        return view('activity-logs.index', compact('activities', 'projects', 'eventTypes'));
+        return view('activity-logs.index', compact('activities', 'projects', 'eventTypes', 'perPage'));
     }
 }

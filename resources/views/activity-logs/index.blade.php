@@ -7,34 +7,66 @@
 @section('content')
 <!-- Filter Bar -->
 <form method="GET" action="{{ route('activity-logs.index') }}" aria-label="Log filters"
-  class="bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-4 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-  <div class="relative flex items-center">
-    <span class="material-symbols-outlined text-[18px] text-light-outline absolute left-3 pointer-events-none" aria-hidden="true">search</span>
-    <input name="search" type="search" value="{{ request('search') }}" placeholder="Search description or ID..."
-      class="w-full pl-9 pr-3 py-2 rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-sm focus:border-light-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+  class="bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-4 shadow-sm flex flex-col gap-3">
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+    <div class="relative flex items-center">
+      <span class="material-symbols-outlined text-[18px] text-light-outline absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+      <input name="search" type="search" value="{{ request('search') }}" placeholder="Search description or ID..."
+        class="w-full pl-9 pr-3 py-2 rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-sm focus:border-light-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+    </div>
+    <select name="project_id" onchange="this.form.submit()" aria-label="Filter by project"
+      class="px-3 py-2 rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-sm focus:border-light-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+      <option value="">All Projects</option>
+      @foreach ($projects as $project)
+        <option value="{{ $project->id }}" {{ (string) request('project_id') === (string) $project->id ? 'selected' : '' }}>{{ $project->name }}</option>
+      @endforeach
+    </select>
+    <input name="external_user_id" type="text" value="{{ request('external_user_id') }}" placeholder="External User ID (e.g. usr_...)"
+      class="px-3 py-2 rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-mono text-mono-sm focus:border-light-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+    <select name="event" onchange="this.form.submit()" aria-label="Filter by event type"
+      class="px-3 py-2 rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-sm focus:border-light-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+      <option value="">All Event Types</option>
+      @foreach ($eventTypes as $eventType)
+        <option value="{{ $eventType }}" {{ request('event') === $eventType ? 'selected' : '' }}>{{ $eventType }}</option>
+      @endforeach
+    </select>
   </div>
-  <select name="project_id" onchange="this.form.submit()" aria-label="Filter by project"
-    class="px-3 py-2 rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-sm focus:border-light-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
-    <option value="">All Projects</option>
-    @foreach ($projects as $project)
-      <option value="{{ $project->id }}" {{ (string) request('project_id') === (string) $project->id ? 'selected' : '' }}>{{ $project->name }}</option>
-    @endforeach
-  </select>
-  <input name="external_user_id" type="text" value="{{ request('external_user_id') }}" placeholder="External User ID (e.g. usr_...)"
-    class="px-3 py-2 rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-mono text-mono-sm focus:border-light-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
-  <select name="event" onchange="this.form.submit()" aria-label="Filter by event type"
-    class="px-3 py-2 rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-sm focus:border-light-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
-    <option value="">All Event Types</option>
-    @foreach ($eventTypes as $eventType)
-      <option value="{{ $eventType }}" {{ request('event') === $eventType ? 'selected' : '' }}>{{ $eventType }}</option>
-    @endforeach
-  </select>
-  <div class="flex items-center gap-2">
-    <input name="date" type="date" value="{{ request('date') }}" onchange="this.form.submit()" aria-label="Date filter"
-      class="w-full px-3 py-2 rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-sm focus:border-light-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
-    <button type="submit" class="px-3 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-md shrink-0">Filter</button>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+    <label class="flex flex-col gap-1">
+      <span class="font-label text-label-md text-light-on-surface-variant">From date</span>
+      <input name="from" type="date" value="{{ request('from') }}" aria-label="From date"
+        class="w-full px-3 py-2 rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-sm focus:border-light-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+    </label>
+    <label class="flex flex-col gap-1">
+      <span class="font-label text-label-md text-light-on-surface-variant">To date</span>
+      <input name="to" type="date" value="{{ request('to') }}" aria-label="To date"
+        class="w-full px-3 py-2 rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-sm focus:border-light-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+    </label>
+    <label class="flex flex-col gap-1">
+      <span class="font-label text-label-md text-light-on-surface-variant">Rows per page</span>
+      <select name="per_page" onchange="this.form.submit()" aria-label="Rows per page"
+        class="w-full px-3 py-2 rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-sm focus:border-light-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+        @foreach ([10, 20, 50, 100] as $size)
+          <option value="{{ $size }}" {{ (int) ($perPage ?? 20) === $size ? 'selected' : '' }}>{{ $size }} per page</option>
+        @endforeach
+      </select>
+    </label>
+    <div class="flex items-center gap-2">
+      <button type="submit" class="flex-1 px-4 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md">Apply Filters</button>
+      @if (request()->hasAny(['search', 'project_id', 'external_user_id', 'event', 'from', 'to', 'per_page']))
+        <a href="{{ route('activity-logs.index') }}" class="px-3 py-2 rounded border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-md">Reset</a>
+      @endif
+    </div>
   </div>
 </form>
+
+@if ($errors->any())
+  <div role="alert" class="flex items-start gap-2.5 p-3 rounded bg-light-error-container text-light-on-error-container border border-light-error/20">
+    <span class="material-symbols-outlined text-[18px] mt-0.5 shrink-0" aria-hidden="true">error</span>
+    <span class="font-body text-body-sm">{{ $errors->first() }}</span>
+  </div>
+@endif
 
 <!-- Logs Table -->
 <div class="bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-md shadow-sm overflow-x-auto">

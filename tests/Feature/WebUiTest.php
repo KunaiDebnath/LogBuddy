@@ -86,6 +86,7 @@ class WebUiTest extends TestCase
         $this->get("/projects/{$project->id}")->assertOk()->assertSee('Checkout Service API')->assertSee('Production Write');
         $this->get('/api-keys')->assertOk()->assertSee('Production Write');
         $this->get('/activity-logs?event=invoice.paid')->assertOk()->assertSee('usr_9f8a21')->assertSee('Subscription settled');
+        $this->get('/activity-logs?from=2020-01-01&to=2030-01-01&per_page=50')->assertOk()->assertSee('usr_9f8a21');
         $this->get('/analytics?range=30d')->assertOk()->assertSee('Daily Activity Trends')->assertSee('usr_9f8a21');
         $this->get('/api-docs')->assertOk()->assertSee('How LogBuddy Works');
         $this->get('/settings')->assertOk()->assertSee('Account Settings')->assertSee('alex@acme.dev');
